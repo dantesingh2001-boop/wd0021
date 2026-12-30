@@ -36,7 +36,8 @@ function ensureNsis() {
   fs.rmSync(nsisDir, { recursive: true, force: true });
   fs.mkdirSync(nsisDir, { recursive: true });
   if (process.platform === 'win32') {
-    execSync(`powershell.exe -NoProfile -Command "Expand-Archive -LiteralPath '${zip}' -DestinationPath '${nsisDir}' -Force"`, { stdio: 'inherit' });
+    // Windows 10/11 ships bsdtar, which reads zip files.
+    execSync(`"C:\\Windows\\System32\\tar.exe" -xf "${zip}" -C "${nsisDir}"`, { stdio: 'inherit' });
   } else {
     execSync(`unzip -q "${zip}" -d "${nsisDir}"`, { stdio: 'inherit' });
   }

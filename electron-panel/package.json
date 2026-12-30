@@ -42,6 +42,7 @@
       "icon": "icon.png",
       "identity": null,
       "hardenedRuntime": false,
+      "x64ArchFiles": "Contents/Resources/**",
       "gatekeeperAssess": false,
       "target": [
         {
