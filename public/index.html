@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WD0021</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23a78bfa'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='white'%3EWD%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <link rel="stylesheet" href="elite.css" />
+  </head>
+  <body>
+    <div class="bg" id="bg"></div>
+    <div class="bg-stage" id="bgStage" aria-hidden="true">
+      <div class="bg-img" id="bgA"></div>
+      <div class="bg-img" id="bgB"></div>
+      <div class="bg-tint"></div>
+      <div class="bg-scan"></div>
+      <canvas class="bg-fx" id="bgFx"></canvas>
+      <div class="bg-spot"></div>
+    </div>
+    <div class="bg-veil"></div>
+    <div class="blob blob-a"></div>
+    <div class="blob blob-b"></div>
+    <div class="blob blob-c"></div>
+
+    <header class="topbar glass">
+      <div class="brand">
+        <span class="logo"><img src="assets/hud-emblem.png" alt="WD" /></span>
+        <div class="brand-text">
+          <h1>WD0021</h1>
+          <small>multi-account voice console · ember obsidian</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill" id="onlinePill">0 / 0 online</span>
+        <span class="pill lite" id="runtimeChip">--</span>
+        <button class="btn ghost" id="btnStartAll">Start all</button>
+        <button class="btn ghost" id="btnStopAll">Stop all</button>
+        <button class="btn accent" id="btnAdd">+ Account</button>
+        <button class="icon-btn" id="btnBg" title="Next wallpaper">◐</button>
+        <button class="icon-btn" id="btnSettings" title="Settings">⚙</button>
+        <div class="win-controls" id="winControls"></div>
+      </div>
+    </header>
+
+    <section class="hud glass" id="hudBar" data-hud-style="neon">
+      <div class="hud-orb"></div>
+      <div class="hud-main">
+        <div class="hud-title">
+          <span class="hud-dot"></span>
+          <span class="hud-tag">HUD // <b id="hudThemeName">EMBER</b></span>
+          <span class="hud-sub" id="hudThemeMode">WAVE · NORMAL · NEON</span>
+        </div>
+        <div class="hud-stats">
+          <span class="hud-stat"><i>ONLINE</i><b id="hudOnline">0 / 0</b></span>
+          <span class="hud-stat"><i>SERVERS</i><b id="hudServers">0</b></span>
+          <span class="hud-stat"><i>MEMORY</i><b id="hudMemory">--</b></span>
+          <span class="hud-stat"><i>UPTIME</i><b id="hudUptime">--</b></span>
+          <span class="hud-stat"><i>TARGET</i><b id="hudTarget">none</b></span>
+          <span class="hud-stat hud-owner"><i>OWNER</i><b id="hudOwner">--</b></span>
+        </div>
+        <div class="hud-actions">
+          <button class="btn ghost small" id="hudNextTheme" type="button">THEME ›</button>
+          <button class="btn accent small" id="hudCustomizeBtn" type="button">HUD CUSTOMIZE</button>
+        </div>
+      </div>
+      <div class="hud-line" id="hudLine"></div>
+    </section>
+
+    <main class="layout">
+      <aside class="card glass accounts-card">
+        <div class="card-head">
+          <h2>Accounts</h2>
+          <span class="count" id="accCount">0</span>
+        </div>
+        <input class="search acc-search" id="accSearch" placeholder="Search name, @user, tag, note..." autocomplete="off" />
+        <div class="acc-filter-row">
+          <select class="select acc-filter" id="accFilter">
+            <option value="all">All accounts</option>
+            <option value="online">Online only</option>
+            <option value="offline">Offline only</option>
+          </select>
+        </div>
+        <div class="acc-list" id="accList"></div>
+        <div class="acc-empty" id="accEmpty">No accounts yet.<br />Add one to start.</div>
+      </aside>
+
+      <section class="stage" id="stage">
+        <div class="stage-empty glass">
+          <div class="orb"></div>
+          <h2>Select an account</h2>
+          <p>Voice and soundboard controls show up here.</p>
+        </div>
+      </section>
+    </main>
+
+    <section class="card glass console">
+      <div class="console-head">
+        <h2>Command console</h2>
+        <div class="console-tools">
+          <select id="cmdTarget" class="select"></select>
+          <span class="hint">join / move / leave / mute / play / sound / stop / status / help · add “loop” to sound</span>
+        </div>
+      </div>
+      <div class="log" id="log"></div>
+      <form class="cmd-form" id="cmdForm">
+        <span class="prompt">›</span>
+        <input id="cmdInput" autocomplete="off" placeholder="join General" />
+        <button class="btn accent small" type="submit">Run</button>
+      </form>
+    </section>
+
+    <!-- add / edit account -->
+    <div class="modal" id="accountModal" hidden>
+      <div class="modal-card glass">
+        <div class="modal-head">
+          <h2 id="accountModalTitle">Add account</h2>
+          <button class="icon-btn" data-close>✕</button>
+        </div>
+        <label class="field">
+          <span>Label</span>
+          <input id="accName" placeholder="main" />
+        </label>
+        <label class="field">
+          <span>Account token</span>
+          <textarea id="accToken" rows="3" placeholder="paste the account token here"></textarea>
+        </label>
+        <label class="switch-row">
+          <input type="checkbox" id="accDesktop" />
+          <span>This token is from the Discord desktop app (not a browser)</span>
+        </label>
+        <button class="btn ghost qr-open" id="discordLoginBtn" type="button">Log in in the Discord window (QR code or password)</button>
+        <p class="hint" id="discordLoginHint" hidden></p>
+        <button class="btn ghost qr-open" id="qrStart" type="button">Log in with a QR code instead</button>
+        <div class="qr-box" id="qrBox" hidden>
+          <img id="qrImg" alt="Discord login QR code" width="264" height="264" />
+          <p class="qr-status" id="qrStatus">Opening the login session…</p>
+          <div class="qr-captcha" id="qrCaptcha" hidden>
+            <p class="qr-status" id="qrCaptchaText">Discord asks for a captcha. Solve it here to finish the login.</p>
+            <div id="qrCaptchaWidget"></div>
+          </div>
+          <p class="hint">Phone: Discord → Settings → Scan QR Code. Nothing is typed, no password, and the token never leaves this machine.</p>
+        </div>
+        <label class="field">
+          <span>Tag / group (optional, max 24)</span>
+          <input id="accTag" maxlength="24" placeholder="main, alt, test..." autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Private note (optional, only visible in this panel)</span>
+          <textarea id="accNote" rows="2" maxlength="500" placeholder="Notes about this account"></textarea>
+        </label>
+        <label class="switch-row">
+          <input type="checkbox" id="accAuto" checked />
+          <span>Log in when the panel starts</span>
+        </label>
+        <div class="modal-actions">
+          <button class="btn ghost" data-close>Cancel</button>
+          <button class="btn accent" id="accSave">Save account</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- profile studio -->
+    <div class="modal" id="profileModal" hidden>
+      <div class="modal-card glass profile-card">
+        <div class="modal-head">
+          <h2>Profile Studio</h2>
+          <button class="icon-btn" data-close>✕</button>
+        </div>
+        <p class="hint" id="profileAccountLabel">Edit the Discord profile of this account.</p>
+        <div class="profile-grid">
+          <div class="profile-preview">
+            <div class="profile-avatar" id="profileAvatarPreview">WD</div>
+            <label class="btn ghost small profile-upload">
+              Change avatar
+              <input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+            </label>
+            <label class="switch-row mini-switch">
+              <input type="checkbox" id="profileAvatarRemove" />
+              <span>Remove avatar</span>
+            </label>
+            <div class="profile-banner-preview" id="profileBannerPreview"><span>No banner</span></div>
+            <label class="btn ghost small profile-upload">
+              Change banner
+              <input id="profileBannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+            </label>
+            <label class="switch-row mini-switch">
+              <input type="checkbox" id="profileBannerRemove" />
+              <span>Remove banner</span>
+            </label>
+            <p class="hint">PNG, JPG, WebP or GIF · max 8 MB each. Banners need Discord Nitro on the account.</p>
+          </div>
+          <div class="profile-fields">
+            <label class="field">
+              <span>Display name <small class="hint">max 32</small></span>
+              <input id="profDisplayName" maxlength="32" placeholder="Display name" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Bio / About me <small class="hint">max 190</small></span>
+              <textarea id="profBio" rows="4" maxlength="190" placeholder="Tell people about this account"></textarea>
+            </label>
+            <label class="field">
+              <span>Pronouns <small class="hint">max 40</small></span>
+              <input id="profPronouns" maxlength="40" placeholder="they/them" autocomplete="off" />
+            </label>
+            <div class="profile-accent-row">
+              <label class="field">
+                <span>Accent colour</span>
+                <input id="profAccent" maxlength="7" placeholder="#FF3B30" autocomplete="off" />
+              </label>
+              <label class="switch-row mini-switch">
+                <input type="checkbox" id="profAccentClear" />
+                <span>Clear</span>
+              </label>
+            </div>
+            <details class="profile-username">
+              <summary>Change username — rate limited by Discord (about 2 changes per hour)</summary>
+              <label class="field">
+                <span>New username <small class="hint">lowercase, 2–32, letters / numbers / . _</small></span>
+                <input id="profUsername" maxlength="32" placeholder="new_username" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>Current Discord password (only sent for a username change)</span>
+                <input id="profPassword" type="password" autocomplete="current-password" />
+              </label>
+            </details>
+            <div class="presence-box">
+              <div class="presence-head">
+                <span class="presence-title">PRESENCE / ACTIVITY</span>
+                <small class="hint">Status + activity shown on Discord for this account</small>
+              </div>
+              <div class="presence-grid">
+                <label class="field">
+                  <span>Status</span>
+                  <select id="presStatus">
+                    <option value="online">Online</option>
+                    <option value="idle">Idle</option>
+                    <option value="dnd">Do not disturb</option>
+                    <option value="invisible">Invisible</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Activity</span>
+                  <select id="presActivityType">
+                    <option value="">None</option>
+                    <option value="playing">Playing</option>
+                    <option value="watching">Watching</option>
+                    <option value="listening">Listening to</option>
+                    <option value="competing">Competing in</option>
+                    <option value="streaming">Streaming</option>
+                  </select>
+                </label>
+                <label class="field presence-text">
+                  <span>Activity text</span>
+                  <input id="presActivityText" maxlength="128" placeholder="e.g. WD0021 / MIC UP" autocomplete="off" />
+                </label>
+              </div>
+              <div class="presence-actions">
+                <button class="btn ghost small" id="presenceSave" type="button">Apply presence</button>
+                <label class="switch-row mini-switch">
+                  <input type="checkbox" id="presenceAll" />
+                  <span>Apply to all online accounts</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="hint" id="profileStatus"></p>
+        <div class="modal-actions">
+          <button class="btn ghost" data-close type="button">Cancel</button>
+          <button class="btn accent" id="profileSave" type="button">Apply profile changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Discord API captcha (friend request / invite / profile edits) -->
+    <div class="modal" id="captchaModal" hidden>
+      <div class="modal-card glass captcha-modal-card">
+        <div class="modal-head">
+          <h2>Discord captcha required</h2>
+        </div>
+        <p class="hint" id="captchaPromptText">Discord asked for a captcha to finish this action.</p>
+        <div class="captcha-widget" id="appCaptchaWidget"></div>
+        <p class="hint" id="appCaptchaStatus"></p>
+        <div class="modal-actions">
+          <button class="btn ghost" id="captchaBrowser" type="button">Solve in browser</button>
+          <button class="btn ghost" id="captchaCancel" type="button">Cancel action</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- voice picker -->
+    <div class="modal" id="voiceModal" hidden>
+      <div class="modal-card glass">
+        <div class="modal-head">
+          <h2>Join a voice channel</h2>
+          <button class="icon-btn" data-close>✕</button>
+        </div>
+        <input class="search" id="voiceSearch" placeholder="Search channels" />
+        <div class="voice-list" id="voiceList"></div>
+      </div>
+    </div>
+
+    <!-- playlist studio -->
+    <div class="modal" id="playlistModal" hidden>
+      <div class="modal-card glass playlist-card">
+        <div class="modal-head">
+          <h2>Playlist Studio</h2>
+          <button class="icon-btn" data-close>✕</button>
+        </div>
+        <p class="hint">Build a saved playlist from your sounds, then load it into an account's queue or play it on every online account in voice.</p>
+        <div class="playlist-grid">
+          <div class="playlist-builder">
+            <label class="field">
+              <span>Playlist name</span>
+              <input id="playlistName" maxlength="60" placeholder="e.g. Loud set" autocomplete="off" />
+            </label>
+            <div class="playlist-sounds" id="playlistSounds"></div>
+            <div class="playlist-actions">
+              <button class="btn accent small" id="playlistSave" type="button">Save playlist</button>
+              <button class="btn ghost small" id="playlistNew" type="button">New playlist</button>
+            </div>
+          </div>
+          <div class="playlist-saved-wrap">
+            <div class="playlist-saved-head">
+              <span>SAVED PLAYLISTS</span>
+              <span class="count" id="playlistCount">0</span>
+            </div>
+            <div class="playlist-list" id="playlistList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HUD customizer -->
+    <div class="modal" id="hudModal" hidden>
+      <div class="modal-card glass hud-modal-card">
+        <div class="modal-head">
+          <h2>HUD Customizer</h2>
+          <button class="icon-btn" data-close>✕</button>
+        </div>
+        <p class="hint">Pick a skin or RGB mode, animation and speed. It applies live across the whole panel and is saved on this PC.</p>
+        <div class="hud-preview" id="hudPreview">
+          <span class="hud-preview-title">LIVE PREVIEW // <b id="hudPreviewName">EMBER</b></span>
+          <span class="hud-preview-sub" id="hudPreviewMode">WAVE · NORMAL · NEON</span>
+          <div class="hud-preview-line"></div>
+        </div>
+        <div class="hud-skin-grid" id="hudSkinGrid"></div>
+        <div class="hud-options">
+          <label class="field">
+            <span>Animation / fade mode</span>
+            <select id="hudAnim">
+              <option value="FADE">FADE — smooth colour cross-fade</option>
+              <option value="PULSE">PULSE — breathing glow</option>
+              <option value="WAVE">WAVE — flowing gradient wave</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>RGB / fade speed</span>
+            <select id="hudSpeed">
+              <option value="CHILL">CHILL</option>
+              <option value="NORMAL">NORMAL</option>
+              <option value="FAST">FAST</option>
+              <option value="HYPER">HYPER</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>HUD style</span>
+            <select id="hudStyle">
+              <option value="NEON">NEON — bright line + glow</option>
+              <option value="GLASS">GLASS — double edge</option>
+              <option value="MINIMAL">MINIMAL — thin line</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button class="btn ghost" id="hudReset" type="button">Reset to EMBER</button>
+          <button class="btn accent" id="hudClose" type="button">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- settings -->
+    <div class="modal" id="settingsModal" hidden>
+      <div class="modal-card glass">
+        <div class="modal-head">
+          <h2>Settings</h2>
+          <button class="icon-btn" data-close>✕</button>
+        </div>
+        <label class="field">
+          <span>Chat command prefix</span>
+          <input id="setPrefix" placeholder="!wd" />
+        </label>
+        <label class="field">
+          <span>Owner user IDs (comma separated)</span>
+          <input id="setOwners" placeholder="123456789, 987654321" />
+        </label>
+        <label class="field">
+          <span>Control channel ID (optional)</span>
+          <input id="setControl" placeholder="channel id" />
+        </label>
+        <div class="settings-box">
+          <div class="settings-box-head">
+            <span>Owner auto-friend</span>
+            <label class="switch-row mini-switch"><input type="checkbox" id="setAutoFriend" checked /><span>Auto-send on login</span></label>
+          </div>
+          <label class="field">
+            <span>Owner friend user ID (blank = first Owner user ID above)</span>
+            <input id="setOwnerFriend" placeholder="123456789012345678" />
+          </label>
+          <small class="hint">Each account that logs in automatically sends a friend request to this owner (or accepts the owner's incoming request). Already friends / pending requests are skipped.</small>
+        </div>
+        <label class="field">
+          <span>Auto-join server invites on login (one link or code per line)</span>
+          <textarea id="setAutoJoinInvites" rows="3" placeholder="discord.gg/example&#10;https://discord.com/invite/another"></textarea>
+        </label>
+        <label class="field">
+          <span>Sound volume <b id="setVolumeLabel">100%</b></span>
+          <input type="range" id="setVolume" min="0" max="2" step="0.05" />
+        </label>
+        <label class="field">
+          <span>Your own sound for the play command</span>
+          <div class="custom-sound-row">
+            <select id="setCustomSound" class="select"></select>
+            <button class="btn ghost small" id="setCustomUpload" type="button">Upload mine</button>
+          </div>
+          <small class="hint" id="setCustomHint">Panel tile “Play my sound”, console <b>play</b> and chat <b>!wd play</b> use this file.</small>
+        </label>
+        <label class="field">
+          <span>Loudness stage for panel audio</span>
+          <select id="setLoudness">
+            <option value="off">off (file as it is)</option>
+            <option value="studio">studio (flat and clean)</option>
+            <option value="clean">clean (even out quiet sounds)</option>
+            <option value="loud">loud</option>
+            <option value="elite">elite (as loud as it goes)</option>
+          </select>
+        </label>
+        <div class="field">
+          <span>Background</span>
+          <div class="bg-picker">
+            <button class="bg-thumb active" data-bg="1" style="background-image:url(assets/bg1.webp)"></button>
+            <button class="bg-thumb" data-bg="2" style="background-image:url(assets/bg2.webp)"></button>
+            <button class="bg-thumb" data-bg="3" style="background-image:url(assets/hud-bg.jpg)" title="Ember Obsidian"></button>
+          </div>
+        </div>
+        <div class="field">
+          <span>Accent colour</span>
+          <div class="theme-picker">
+            <button class="theme-dot active" data-theme="violet" style="background:linear-gradient(140deg,#c4b5fd,#7c3aed)" title="Violet"></button>
+            <button class="theme-dot" data-theme="cyan" style="background:linear-gradient(140deg,#a5f3fc,#0891b2)" title="Cyan"></button>
+            <button class="theme-dot" data-theme="pink" style="background:linear-gradient(140deg,#fbcfe8,#db2777)" title="Pink"></button>
+          </div>
+          <span class="elite-look-title">Elite HUD colours · 16 variants</span>
+          <div class="theme-picker elite-themes" id="eliteThemes"></div>
+          <button class="btn ghost small" id="themeCycleBtn" type="button">RGB CYCLE</button>
+        </div>
+        <div class="settings-box captcha-box" id="captchaBox">
+          <div class="settings-box-head">
+            <span>CAPTCHA SOLVER · friend requests, invite joins, username/avatar edits</span>
+          </div>
+          <label class="field">
+            <span>Solver mode</span>
+            <select id="setCaptchaProvider" class="select">
+              <option value="manual">Panel popup — solve Discord's hCaptcha here (no key)</option>
+              <option value="2captcha">2Captcha — auto-solve with API key</option>
+              <option value="capsolver">CapSolver — auto-solve with API key</option>
+              <option value="anticaptcha">Anti-Captcha — auto-solve with API key</option>
+              <option value="capmonster">CapMonster Cloud — auto-solve with API key</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Auto-solver API key (not needed for panel popup)</span>
+            <input id="setCaptchaKey" type="password" placeholder="paste your solver API key" autocomplete="new-password" />
+          </label>
+          <div class="captcha-settings-row">
+            <label class="field">
+              <span>Solve timeout (seconds)</span>
+              <input id="setCaptchaTimeout" type="number" min="30" max="900" step="10" value="180" />
+            </label>
+            <label class="switch-row mini-switch">
+              <input type="checkbox" id="setCaptchaFallback" checked />
+              <span>Panel popup if auto-solver fails</span>
+            </label>
+          </div>
+          <small class="hint">Discord can ask for an hCaptcha on friend requests, invite joins, messages and profile changes. Manual mode shows the hCaptcha in this panel and retries the same request. With an auto-solver service + key the captcha is solved automatically in the background. rqdata and session id are forwarded so enterprise challenges work.</small>
+        </div>
+        <div class="settings-box save-box" id="saveBox">
+          <div class="settings-box-head">
+            <span>Save system · backups, snapshots &amp; restore</span>
+            <span class="hint" id="saveStatus">loading…</span>
+          </div>
+          <div class="save-actions">
+            <button class="btn ghost small" id="saveSnapshot" type="button">Create snapshot</button>
+            <button class="btn ghost small" id="saveExport" type="button">Export backup</button>
+            <label class="btn ghost small save-import-label">
+              Import backup
+              <input id="saveImportFile" type="file" accept=".json,application/json" hidden />
+            </label>
+            <select id="saveImportMode" class="select save-mode" title="How to import">
+              <option value="merge">Merge</option>
+              <option value="replace">Replace</option>
+            </select>
+          </div>
+          <label class="field">
+            <span>Backup passphrase (optional — required to include or restore account tokens)</span>
+            <input id="savePassphrase" type="password" placeholder="leave blank for a plain backup without tokens" autocomplete="new-password" />
+          </label>
+          <div class="save-list" id="saveSnapshots"></div>
+          <div class="save-list" id="saveBackups"></div>
+          <small class="hint">Every change saves atomically with a last-good copy and rolling backups. Snapshots hold accounts, settings and playlists. Sounds are not included in backups.</small>
+        </div>
+        <div class="modal-actions">
+          <button class="btn ghost" data-close>Close</button>
+          <button class="btn accent" id="settingsSave">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <input type="file" id="soundUpload" accept="audio/*" hidden />
+    <div class="toast-wrap" id="toasts"></div>
+
+    <script src="app.js"></script>
+    <script src="elite.js"></script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+node_modules/
+data/
+*.log
+shot*.png
+shot*.jpg
+
+dist/
+build/
+shot*.png
+desktop/payload/
+desktop/bin/
+desktop/obj/

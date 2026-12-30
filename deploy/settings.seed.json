@@ -1,0 +1,114 @@
+{
+  "prefix": "!wd",
+  "owners": [
+    "945665488636227624",
+    "1542902073086189640",
+    "1261250685245063190"
+  ],
+  "controlChannelId": "1576972493346963557",
+  "background": 3,
+  "volume": 2,
+  "loudness": "studio",
+  "customSound": "",
+  "autoFriendOwner": false,
+  "ownerFriendId": "",
+  "autoJoinInvites": [],
+  "elite": {
+    "enabled": true,
+    "gain": 75.11,
+    "gainPreset": "CUSTOM",
+    "safetyLock": false,
+    "eqOn": false,
+    "eqPreset": "",
+    "eqBands": [
+      {
+        "type": "highpass",
+        "freq": 85,
+        "q": 0.7,
+        "gain": 0
+      },
+      {
+        "type": "peaking",
+        "freq": 180,
+        "q": 1,
+        "gain": 2.5
+      },
+      {
+        "type": "peaking",
+        "freq": 420,
+        "q": 1.2,
+        "gain": -2.5
+      },
+      {
+        "type": "peaking",
+        "freq": 3000,
+        "q": 1,
+        "gain": 4.5
+      },
+      {
+        "type": "peaking",
+        "freq": 6500,
+        "q": 2,
+        "gain": -1.5
+      },
+      {
+        "type": "highshelf",
+        "freq": 9500,
+        "q": 0.7,
+        "gain": 1.5
+      }
+    ],
+    "preampDb": 5.5,
+    "gateOn": false,
+    "gateThreshold": -90,
+    "voicePreset": "CUSTOM",
+    "bleedPreset": "CUSTOM",
+    "voice": {
+      "pitch": 0,
+      "formant": 0,
+      "robot": false,
+      "echo": {
+        "on": true,
+        "time": 400,
+        "feedback": 0.31,
+        "mix": 38
+      },
+      "verb": {
+        "on": true,
+        "type": "stadium",
+        "decay": 1.9,
+        "damp": 48,
+        "predelay": 81,
+        "mix": 48,
+        "lowcut": 300
+      }
+    },
+    "pan": {
+      "mode": "normal",
+      "cues": true
+    },
+    "bleed": {
+      "on": true,
+      "mode": "bleed",
+      "drive": 49,
+      "tone": 54,
+      "bits": 7,
+      "mix": 69,
+      "feedback": 50
+    },
+    "stereo": {
+      "enabled": true,
+      "bitrate": 512,
+      "fec": false
+    },
+    "song": {
+      "level": 4
+    }
+  },
+  "captcha": {
+    "provider": "manual",
+    "apiKey": "",
+    "timeoutSec": 180,
+    "panelFallback": true
+  }
+}

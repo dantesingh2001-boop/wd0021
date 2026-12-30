@@ -1,0 +1,64 @@
+{
+  "name": "wd0021-panel-electron",
+  "productName": "WD0021",
+  "version": "1.0.0",
+  "description": "WD0021 panel in an Electron window (ELITE skin)",
+  "main": "main.js",
+  "private": true,
+  "author": "WD0021 <wd0021@users.noreply.github.com>",
+  "scripts": {
+    "start": "electron .",
+    "build:mac": "electron-builder --mac --universal"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.wd0021.panel",
+    "productName": "WD0021",
+    "copyright": "WD0021",
+    "directories": {
+      "output": "../dist/mac"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "../build/mac-res/server",
+        "to": "server"
+      },
+      {
+        "from": "../build/mac-res/bin",
+        "to": "bin"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.utilities",
+      "icon": "icon.png",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "WD0021 uses the microphone for the Live mic tile.",
+        "LSMinimumSystemVersion": "11.0"
+      }
+    },
+    "dmg": {
+      "title": "WD0021 ${version}",
+      "artifactName": "WD0021-${version}-universal.dmg"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+[Unit]
+Description=WD0021 Discord panel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/wd0021
+Environment=PORT=8021
+Environment=WD0021_HOST=127.0.0.1
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /opt/wd0021/server.js
+Restart=always
+RestartSec=5
+# Fresh restart every 5 minutes so any stuck voice connection recovers.
+RuntimeMaxSec=300
+StandardOutput=append:/opt/wd0021/server.log
+StandardError=append:/opt/wd0021/server.log
+
+[Install]
+WantedBy=multi-user.target

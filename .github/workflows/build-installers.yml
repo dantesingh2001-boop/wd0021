@@ -1,0 +1,68 @@
+name: Build installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - name: Install dependencies
+        run: npm ci
+      - name: Build WD0021.exe (server + window host)
+        run: npm run exe
+      - name: Build Windows installer
+        run: node tools/build-installer-win.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WD0021-Setup-Windows
+          path: dist/installers/WD0021-Setup-*.exe
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build macOS installer (universal DMG)
+        run: node tools/build-mac.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WD0021-Installer-macOS
+          path: dist/mac/*.dmg
+          if-no-files-found: error
+
+  release:
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+          name: WD0021 ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+          generate_release_notes: true
+          files: |
+            release/WD0021-Setup-Windows/*.exe
+            release/WD0021-Installer-macOS/*.dmg
