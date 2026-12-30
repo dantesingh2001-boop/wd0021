@@ -34,8 +34,8 @@ fs.mkdirSync(binDir, { recursive: true });
 for (const arch of ['arm64', 'x64']) {
   // pkg compiles bytecode by running the target binary. An Intel runner cannot
   // run arm64 (and an arm64 runner needs Rosetta for x64), so the other CPU's
-  // build ships plain source instead.
-  const bytecode = arch === process.arch ? '' : ' --no-bytecode';
+  // build ships plain source instead (public packages keeps all JS as source).
+  const bytecode = arch === process.arch ? '' : ' --no-bytecode --public-packages "*" --public';
   run(`npx pkg . --targets node22-macos-${arch}${bytecode} --compress Brotli --output build/mac-res/server/wd0021-server-${arch}`);
 }
 
