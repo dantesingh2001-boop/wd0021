@@ -35,7 +35,11 @@ function ensureNsis() {
   execSync(`curl -sL --max-time 180 -o "${zip}" "${nsisUrl}"`, { stdio: 'inherit' });
   fs.rmSync(nsisDir, { recursive: true, force: true });
   fs.mkdirSync(nsisDir, { recursive: true });
-  execSync(`unzip -q "${zip}" -d "${nsisDir}"`, { stdio: 'inherit' });
+  if (process.platform === 'win32') {
+    execSync(`powershell.exe -NoProfile -Command "Expand-Archive -LiteralPath '${zip}' -DestinationPath '${nsisDir}' -Force"`, { stdio: 'inherit' });
+  } else {
+    execSync(`unzip -q "${zip}" -d "${nsisDir}"`, { stdio: 'inherit' });
+  }
   return findMakensis();
 }
 

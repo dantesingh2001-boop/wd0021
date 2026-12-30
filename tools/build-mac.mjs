@@ -25,7 +25,7 @@ run('npx esbuild server.js --bundle --platform=node --format=cjs --outfile=build
 console.log('2/6 install the DAVE native modules for both Mac CPUs ...');
 // pkg builds both binaries here, so the snapshot needs both native bindings
 // (npm only installs the binding for the machine that runs npm ci).
-run('npm install --no-save --no-audit --no-fund @snazzah/davey-darwin-arm64@0.1.12 @snazzah/davey-darwin-x64@0.1.12');
+run('npm install --no-save --force --no-audit --no-fund @snazzah/davey-darwin-arm64@0.1.12 @snazzah/davey-darwin-x64@0.1.12');
 
 console.log('3/6 pack the server binaries (arm64 + x64) ...');
 fs.rmSync(path.join('build', 'mac-res'), { recursive: true, force: true });

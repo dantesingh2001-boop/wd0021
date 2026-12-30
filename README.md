@@ -70,12 +70,32 @@ runtime, nothing to put next to it:
   `secret.key`, which is the key for them. Ship the exe alone; every person adds their own
   accounts, with their own phone for the QR login.
 
+### Installers (Windows and macOS)
+
+GitHub Actions builds both installers and puts them on the Releases page
+(https://github.com/dantesingh2001-boop/wd0021/releases). Run the workflow from the
+Actions tab (**Build installers → Run workflow**) or push a tag such as `v1.0.0`.
+
+- **Windows:** `WD0021-Setup-1.0.0.exe` installs per user to
+  `%LOCALAPPDATA%\Programs\WD0021` (no admin). It adds Desktop and Start Menu
+  shortcuts, `WD0021.exe`, `ffmpeg.exe` and the default sounds, and registers an
+  uninstaller in Apps & Features. Uninstall keeps `data/` unless you say No to keep.
+  Build it locally with `npm run installer:win` after `npm run exe`.
+- **macOS:** `WD0021-1.0.0-universal.dmg` holds one universal app for Intel and
+  Apple Silicon. Drag WD0021 to Applications and open it. It runs the Electron
+  window, the packed server and ffmpeg; accounts and settings stay in
+  `~/Library/Application Support/WD0021`. The app is not signed/notarized, so the
+  first open needs right-click → Open (or System Settings → Privacy & Security →
+  Open Anyway). Build it on a Mac with `npm run installer:mac`.
+
 ### Builds
 
 ```bash
-npm run exe         # dist/WD0021.exe  (desktop window app, embeds the server)
-npm run exe:server  # dist/wd0021-server.exe (headless server, opens the browser)
-npm run icon        # desktop/app.ico from desktop/icon-source.jpg (6 sizes)
+npm run exe            # dist/WD0021.exe  (desktop window app, embeds the server)
+npm run exe:server     # dist/wd0021-server.exe (headless server, opens the browser)
+npm run installer:win  # dist/installers/WD0021-Setup-1.0.0.exe (needs npm run exe first)
+npm run installer:mac  # dist/mac/WD0021-1.0.0-universal.dmg (run on macOS)
+npm run icon           # desktop/app.ico from desktop/icon-source.jpg (6 sizes)
 ```
 
 `dist/WD0021.exe` is the whole app in one file: copy it anywhere on its own and it still works
