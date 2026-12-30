@@ -122,10 +122,21 @@ Section "Uninstall"
   Delete "$INSTDIR\${EXE}"
   Delete "$INSTDIR\ffmpeg.exe"
   Delete "$INSTDIR\Uninstall.exe"
+  ; Default sounds from this installer (files the user added stay).
+  Delete "$INSTDIR\sounds\airhorn.wav"
+  Delete "$INSTDIR\sounds\bass.wav"
+  Delete "$INSTDIR\sounds\boom.wav"
+  Delete "$INSTDIR\sounds\ding.wav"
+  Delete "$INSTDIR\sounds\error.wav"
+  Delete "$INSTDIR\sounds\pluck.wav"
+  Delete "$INSTDIR\sounds\riser.wav"
+  Delete "$INSTDIR\sounds\whoosh.wav"
   RMDir "$INSTDIR\sounds"
 
   ; Keep accounts/settings unless the user says they are not needed.
+  ; A silent uninstall always keeps the data folder.
   IfFileExists "$INSTDIR\data\*.*" 0 done_data
+    IfSilent keep_data
     MessageBox MB_YESNO|MB_ICONQUESTION "Also delete saved accounts, settings and sounds in $INSTDIR?" IDNO keep_data
     RMDir /r "$INSTDIR\data"
     RMDir /r "$INSTDIR\sounds"
