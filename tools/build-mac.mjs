@@ -32,7 +32,11 @@ fs.rmSync(path.join('build', 'mac-res'), { recursive: true, force: true });
 fs.mkdirSync(serverDir, { recursive: true });
 fs.mkdirSync(binDir, { recursive: true });
 for (const arch of ['arm64', 'x64']) {
-  run(`npx pkg . --targets node22-macos-${arch} --compress Brotli --output build/mac-res/server/wd0021-server-${arch}`);
+  // pkg compiles bytecode by running the target binary. An Intel runner cannot
+  // run arm64 (and an arm64 runner needs Rosetta for x64), so the other CPU's
+  // build ships plain source instead.
+  const bytecode = arch === process.arch ? '' : ' --no-bytecode';
+  run(`npx pkg . --targets node22-macos-${arch}${bytecode} --compress Brotli --output build/mac-res/server/wd0021-server-${arch}`);
 }
 
 console.log('4/6 fetch the ffmpeg binaries for both Mac CPUs ...');
