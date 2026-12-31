@@ -73,31 +73,50 @@ patchFile(
   baseDispatcher,
   text => {
     const done = 'const audioData = daveSession && this.getTypeDispatcher() !== \'video\' ? daveSession.encrypt(buffer) : buffer;';
-    if (text.includes(done)) return text;
-    const comment = [
-      '// Audio is DAVE-encrypted packet by packet (one Opus frame per packet).',
-      '    // Video frames are encrypted as whole frames before packetization in',
-      '    // AnnexBDispatcher#_videoNalus, so nothing is encrypted here for video.',
-    ].join('\n');
-    const anchor = '    const audioData = daveSession ? daveSession.encrypt(buffer) : buffer;';
-    if (text.includes(anchor)) {
-      text = text.replace(anchor, `    ${comment}\n    ${done}`);
-    } else {
-      // previous version of this patch (encrypted each video RTP packet)
-      const oldPatched = [
-        '    const daveSession = this.player.voiceConnection.daveSession;',
-        '    const audioData = daveSession',
-        "      ? this.getTypeDispatcher() === 'video'",
-        '        ? daveSession.encryptVideo(buffer, this.player.voiceConnection.videoCodec)',
-        '        : daveSession.encrypt(buffer)',
-        '      : buffer;',
+    if (!text.includes(done)) {
+      const comment = [
+        '// Audio is DAVE-encrypted packet by packet (one Opus frame per packet).',
+        '    // Video frames are encrypted as whole frames before packetization in',
+        '    // AnnexBDispatcher#_videoNalus, so nothing is encrypted here for video.',
       ].join('\n');
-      if (text.includes(oldPatched)) {
-        text = text.replace(oldPatched, `    const daveSession = this.player.voiceConnection.daveSession;\n    ${comment}\n    ${done}`);
+      const anchor = '    const audioData = daveSession ? daveSession.encrypt(buffer) : buffer;';
+      if (text.includes(anchor)) {
+        text = text.replace(anchor, `    ${comment}\n    ${done}`);
       } else {
-        throw new Error('[patch-video] BaseDispatcher DAVE anchor not found');
+        // previous version of this patch (encrypted each video RTP packet)
+        const oldPatched = [
+          '    const daveSession = this.player.voiceConnection.daveSession;',
+          '    const audioData = daveSession',
+          "      ? this.getTypeDispatcher() === 'video'",
+          '        ? daveSession.encryptVideo(buffer, this.player.voiceConnection.videoCodec)',
+          '        : daveSession.encrypt(buffer)',
+          '      : buffer;',
+        ].join('\n');
+        if (text.includes(oldPatched)) {
+          text = text.replace(oldPatched, `    const daveSession = this.player.voiceConnection.daveSession;\n    ${comment}\n    ${done}`);
+        } else {
+          throw new Error('[patch-video] BaseDispatcher DAVE anchor not found');
+        }
       }
     }
+    // A destroyed video dispatcher means the camera stopped: also clear the
+    // video state (opcode 12 + gateway self_video) on the connection.
+    const destroyAnchor = [
+      '  _destroy(err, cb) {',
+      '    this._cleanup();',
+      '    super._destroy(err, cb);',
+      '  }',
+    ].join('\n');
+    const destroyNew = [
+      '  _destroy(err, cb) {',
+      '    this._cleanup();',
+      '    // A destroyed video dispatcher means the camera stopped: clear the video',
+      '    // state (voice opcode 12 + gateway self_video) on the connection.',
+      "    if (this.getTypeDispatcher() === 'video') this._setVideoStatus(false);",
+      '    super._destroy(err, cb);',
+      '  }',
+    ].join('\n');
+    if (text.includes(destroyAnchor)) text = text.replace(destroyAnchor, destroyNew);
     return patchVideoExtensions(text);
   },
   'BaseDispatcher.js',
