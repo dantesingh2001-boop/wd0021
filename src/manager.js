@@ -1039,6 +1039,15 @@ export class Manager extends EventEmitter {
       }
     }
     account.videoDispatcher = null;
+    if (stopped || account.voice?.camera) {
+      // Turn the camera off on the voice socket and the main gateway (op 4
+      // self_video: false) so the camera stays off for other members.
+      for (const connection of connections) {
+        try {
+          connection?.setVideoStatus?.(false);
+        } catch {}
+      }
+    }
     if (account.voice) account.voice.camera = false;
     return stopped;
   }
