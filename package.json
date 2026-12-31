@@ -1,6 +1,6 @@
 {
   "name": "wd0021",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "",
   "main": "server.js",
   "bin": "build/app.cjs",

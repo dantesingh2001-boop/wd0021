@@ -1881,7 +1881,14 @@ export class Manager extends EventEmitter {
           if (account.client !== client || account.status !== 'online') return;
           const live = client.voice?.connection;
           if (!connectionHealthy(live) || !this.connectionInChannel(live, channelId)) return;
-          const dispatcher = live.playVideo(file, { fps: 30 });
+          // Loop the video inside ffmpeg so the camera stream runs without gaps
+          // (no camera off/on flicker every 12 s). A keyframe every 2 s lets
+          // viewers join at any time.
+          const dispatcher = live.playVideo(file, {
+            fps: 30,
+            inputFFmpegArgs: ['-stream_loop', '-1'],
+            outputFFmpegArgs: ['-g', '60'],
+          });
           if (!dispatcher) throw new Error('Voice connection did not accept video.');
           account.videoDispatcher = dispatcher;
           let finished = false;

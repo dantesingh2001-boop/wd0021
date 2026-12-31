@@ -1,7 +1,7 @@
 {
   "name": "wd0021-panel-electron",
   "productName": "WD0021",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "WD0021 panel in an Electron window (ELITE skin)",
   "main": "main.js",
   "private": true,

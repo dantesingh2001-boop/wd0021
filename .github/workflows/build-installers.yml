@@ -62,8 +62,8 @@ jobs:
           path: release
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
-          name: WD0021 ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.1' }}
+          name: WD0021 ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.1' }}
           generate_release_notes: true
           files: |
             release/WD0021-Setup-Windows/*.exe
